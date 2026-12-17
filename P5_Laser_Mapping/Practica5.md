@@ -17,10 +17,10 @@ Para esta práctica he usado:
 
 En lugar de pintar directamente píxeles blancos y negros, el mapa se representa como una **matriz de probabilidades** (`prob_mapa`) inicializada a `0.5` (desconocido, que equivale a `127` en escala de grises). Cada vez que llega una lectura del láser, se actualiza siguiendo tres ideas clave:
 
-1. **Trazado axial del rayo (Bresenham):** Desde la posición del robot hasta el punto donde impacta el láser, se recorren todas las celdas atravesadas. Las celdas intermedias reciben evidencia de espacio libre (`P_LIBRE = 0.40`) y el punto final (si hubo impacto dentro del rango) recibe evidencia fuerte de obstáculo (`P_OCUPADO = 0.85`) con un espesor de `3x3` píxeles para que las paredes queden sólidas y sin huecos.
+1. **Trazado axial del rayo :** Desde la posición del robot hasta el punto donde impacta el láser, se recorren todas las celdas atravesadas. Las celdas intermedias reciben evidencia de espacio libre (`P_LIBRE = 0.40`) y el punto final (si hubo impacto dentro del rango) recibe evidencia fuerte de obstáculo (`P_OCUPADO = 0.85`) con un espesor de `3x3` píxeles para que las paredes queden sólidas y sin huecos.
 2. **Actualización Bayesiana:** Para cada celda se combina la probabilidad previa con la nueva lectura del sensor usando la regla de Bayes:
    $$P(m \mid z) = \frac{P(z \mid m) \cdot P(m)}{P(z \mid m) \cdot P(m) + (1 - P(z \mid m)) \cdot (1 - P(m))}$$
-3. **Saturación (*clamping*):** Se limitan los valores entre `P_MIN = 0.05` y `P_MAX = 0.95`. Esto evita que una celda acumule demasiada inercia probabilística y permite corregir el mapa si en algún momento una lectura anterior fue errónea o imprecisa.
+3. **Saturación:** Se limitan los valores entre `P_MIN = 0.05` y `P_MAX = 0.95`. Esto evita que una celda acumule demasiada inercia probabilística y permite corregir el mapa si en algún momento una lectura anterior fue errónea o imprecisa.
 
 Al visualizar el mapa en WebGUI, se convierte la probabilidad a escala de grises `[0..255]` con `((1.0 - prob_mapa) * 255.0)`: `0` (negro) para ocupado, `255` (blanco) para libre y `127` (gris) para desconocido.
 
@@ -37,23 +37,7 @@ El robot da marcha atrás suavemente (máximo `0.9 s` o hasta detectar un obstá
 ### GIRAR
 El robot gira en el sitio hacia el lado elegido hasta que ha transcurrido el tiempo mínimo de giro y tiene el frente despejado (`> 1.15 m`). Si se agota el tiempo máximo (`3.5 s`) sin encontrar salida, vuelve a RETROCEDER para reposicionarse.
 
-```
-┌─────────────┐
-│   AVANZAR   │ ◄──────────────────────┐
-└──────┬──────┘                        │
-       │ obstáculo                     │
-       ▼                               │
-┌─────────────┐                        │
-│ RETROCEDER  │ ◄──────┐               │
-└──────┬──────┘        │ sin salida    │
-       │ separado      │ (timeout)     │
-       ▼               │               │
-┌─────────────┐        │               │
-│    GIRAR    │ ───────┘               │
-└──────┬──────┘                        │
-       │ frente despejado              │
-       └───────────────────────────────┘
-```
+
 
 ```mermaid
 flowchart TD
@@ -62,34 +46,7 @@ flowchart TD
     C -->|frente despejado| A
     C -->|timeout| B
 ```
-```mermaid
-flowchart LR
-    A[Láser 360° + Odometría] --> B[poseToMap]
-    B --> C[Bresenham\nTrazado axial]
-    C -->|Celdas libres| D[P_LIBRE = 0.40]
-    C -->|Impacto 3x3| E[P_OCUPADO = 0.85]
-    D --> F[Regla de Bayes\n+ Clamping 0.05..0.95]
-    E --> F
-    F --> G[WebGUI.setUserMap]
 
-    style A fill:#2b6cb0,color:#fff
-    style F fill:#2f855a,color:#fff
-    style G fill:#805ad5,color:#fff
-```
-```mermaid
-stateDiagram-v2
-    [*] --> AVANZAR
-
-    AVANZAR --> RETROCEDER : obstáculo < 0.80 m
-    RETROCEDER --> GIRAR : separado (0.9 s o trasero < 0.55 m)
-    GIRAR --> AVANZAR : frente despejado (> 1.15 m)
-    GIRAR --> RETROCEDER : timeout (3.5 s)
-
-    note right of AVANZAR
-        Corrige si pared < 0.75 m
-        Entra a pasillos > 3.0 m
-    end note
-```
 ## Desarrollo: Mi proceso
 
 ### Primer intento: mapeo básico y navegación simple
