@@ -62,6 +62,34 @@ flowchart TD
     C -->|frente despejado| A
     C -->|timeout| B
 ```
+```mermaid
+flowchart LR
+    A[Láser 360° + Odometría] --> B[poseToMap]
+    B --> C[Bresenham\nTrazado axial]
+    C -->|Celdas libres| D[P_LIBRE = 0.40]
+    C -->|Impacto 3x3| E[P_OCUPADO = 0.85]
+    D --> F[Regla de Bayes\n+ Clamping 0.05..0.95]
+    E --> F
+    F --> G[WebGUI.setUserMap]
+
+    style A fill:#2b6cb0,color:#fff
+    style F fill:#2f855a,color:#fff
+    style G fill:#805ad5,color:#fff
+```
+```mermaid
+stateDiagram-v2
+    [*] --> AVANZAR
+
+    AVANZAR --> RETROCEDER : obstáculo < 0.80 m
+    RETROCEDER --> GIRAR : separado (0.9 s o trasero < 0.55 m)
+    GIRAR --> AVANZAR : frente despejado (> 1.15 m)
+    GIRAR --> RETROCEDER : timeout (3.5 s)
+
+    note right of AVANZAR
+        Corrige si pared < 0.75 m
+        Entra a pasillos > 3.0 m
+    end note
+```
 ## Desarrollo: Mi proceso
 
 ### Primer intento: mapeo básico y navegación simple
