@@ -1,3 +1,5 @@
+
+
 # Práctica 4: Global Navigation using TeleTaxi
 
 ## Objetivo
@@ -40,6 +42,7 @@ Al principio intentaba mover el taxi directamente hacia la siguiente celda del g
 El taxi es capaz de calcular el gradiente (la sombra gris en el WebGUI) y navegar de forma autónoma por las calles de la ciudad hasta el punto seleccionado. La ruta generada evita las paredes y el coche mantiene una velocidad adecuada, frenando en los giros.
 
 ### Vídeo
+https://github.com/user-attachments/assets/7a564c8f-a83e-4a0f-8dbf-60e22e054bac
 
 
 ## Reflexión
@@ -47,3 +50,6 @@ El taxi es capaz de calcular el gradiente (la sombra gris en el WebGUI) y navega
 Lo más interesante de esta práctica ha sido entender cómo transformar un mapa de imagen en un grafo de búsqueda. Ver cómo la "onda" del Wavefront se expande en el WebGUI y cómo el taxi sigue esa sombra es muy satisfactorio. 
 
 La parte más difícil fue ajustar los pesos de las paredes (`PESO_OBSTACULO`) y el radio de búsqueda de la ruta, ya que si el gradiente era muy agresivo, el taxi hacía eses; y si era muy suave, se chocaba. Al final, el uso de una cola de prioridad para el cálculo del camino fue clave para que el movimiento fuese fluido.
+
+
+
