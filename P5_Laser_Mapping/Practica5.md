@@ -72,13 +72,12 @@ El robot recorre todo el almacén de forma autónoma, entrando en los pasillos s
 ### Efecto del ruido en la odometría
 Al ejecutar exactamente el mismo código en los escenarios con ruido medio y alto (*Medium Noise* y *High Noise*), se aprecia cómo la deriva acumulada en `HAL.getOdom()` provoca que los muros aparezcan desalineados o duplicados conforme el robot avanza por el almacén.
 
-### Vídeos / Imágenes
+### Vídeos 
 
-#### Low Noise
 
-#### Medium Noise
+https://github.com/user-attachments/assets/d2b11ff2-92d9-4a23-aa1a-76775059f9e2
 
-#### High Noise
+
 
 ## Reflexión
 
