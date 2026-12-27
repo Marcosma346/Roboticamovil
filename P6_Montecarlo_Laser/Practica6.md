@@ -1,3 +1,4 @@
+
 # Práctica 6: MonteCarlo Laser-Based Robot Localization
 
 ## Objetivo
@@ -48,6 +49,7 @@ El robot navega de forma autónoma esquivando obstáculos con el láser y, en po
 
 ### Vídeo
 
+https://github.com/user-attachments/assets/93ff1614-3e66-44e4-8781-6fd521e5c4ab
 
 
 ## Reflexión
